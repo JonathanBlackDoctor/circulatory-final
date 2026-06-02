@@ -582,22 +582,12 @@ button.icon-btn:active {
 /* Essential Steps Checkboxes Grid */
 .essential-steps-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   gap: 6px;
   background-color: var(--bg-primary);
   padding: 6px;
   border-radius: 10px;
   border: 1px solid var(--border-color);
-}
-
-@media (max-width: 600px) {
-  .essential-steps-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  /* 5번째 아이템이 모바일에서 꽉 차게 */
-  .essential-steps-grid label:nth-child(5) {
-    grid-column: span 2;
-  }
 }
 
 .step-checkbox-label {
@@ -1170,4 +1160,320 @@ button.icon-btn:active {
   top: 0; left: 0; width: 100vw; height: 100vh;
   z-index: 99;
   pointer-events: none;
+}
+
+/* ==========================================================================
+   Custom Items Settings Styles
+   ========================================================================== */
+.modal-section-divider {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--border-color);
+  padding-top: 16px;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+}
+
+.custom-items-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.custom-group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.custom-group-header h3 {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.btn-mini {
+  background-color: var(--pastel-blue);
+  color: var(--pastel-blue-text);
+  border: 1px solid rgba(29, 78, 137, 0.1);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-mini:hover {
+  background-color: var(--pastel-blue-text);
+  color: #ffffff;
+}
+
+.custom-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 200px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* Custom scrollbar for items list */
+.custom-items-list::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-items-list::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+.custom-items-list::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 2px;
+}
+
+.custom-item-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  padding: 8px;
+  border-radius: 10px;
+  transition: all 0.2s;
+}
+
+.custom-item-row:hover {
+  border-color: var(--primary-color);
+}
+
+.item-label-input {
+  flex: 1;
+  min-width: 80px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  font-family: inherit;
+}
+
+.item-label-input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+.xp-inputs-container {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.xp-input-label {
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.item-xp-input {
+  width: 50px;
+  padding: 6px 4px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  text-align: center;
+  font-family: inherit;
+}
+
+.item-xp-input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+.delete-item-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  font-size: 0.95rem;
+  transition: transform 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.delete-item-btn:hover {
+  transform: scale(1.15);
+}
+
+/* ==========================================================================
+   Tutorial / Help Modal Styles
+   ========================================================================== */
+.tutorial-carousel {
+  position: relative;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.tutorial-slide {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  animation: fadeIn 0.3s ease-in-out;
+  width: 100%;
+}
+
+.tutorial-slide.active {
+  display: flex;
+}
+
+.tutorial-icon {
+  font-size: 3rem;
+  animation: floatIcon 2s infinite ease-in-out alternate;
+}
+
+@keyframes floatIcon {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-8px); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.tutorial-slide h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+.tutorial-slide p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 400px;
+}
+
+.level-badges-preview {
+  display: flex;
+  gap: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background-color: var(--bg-primary);
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+}
+
+.level-badges-preview span {
+  color: var(--text-primary);
+}
+
+.urgent-preview {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  background-color: var(--pastel-red);
+  color: var(--pastel-red-text);
+  border-radius: 20px;
+  animation: pulseWarning 1s infinite alternate;
+}
+
+.tutorial-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--border-color);
+  padding-top: 14px;
+}
+
+.carousel-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.carousel-dots .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--border-color);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.carousel-dots .dot.active {
+  background-color: var(--primary-color);
+  transform: scale(1.25);
+}
+
+.carousel-nav-btn {
+  display: flex;
+  gap: 6px;
+}
+
+/* Dismissible Quick Tip Banner */
+.quick-tip-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px;
+  background-color: var(--pastel-purple);
+  border: 1px solid rgba(126, 107, 201, 0.15);
+  border-radius: var(--card-radius);
+  box-shadow: var(--shadow-sm);
+  gap: 12px;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.quick-tip-card.hidden {
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+  display: none !important;
+}
+
+.tip-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tip-bulb {
+  font-size: 1.4rem;
+  animation: floatIcon 1.5s infinite ease-in-out alternate;
+}
+
+.tip-text {
+  font-size: 0.8rem;
+  color: var(--pastel-purple-text);
+  line-height: 1.5;
+}
+
+.tip-close-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  color: var(--pastel-purple-text);
+  padding: 4px;
+  transition: transform 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tip-close-btn:hover {
+  transform: scale(1.15);
 }

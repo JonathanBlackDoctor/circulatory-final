@@ -102,12 +102,46 @@ function loadState() {
   if (saved) {
     try {
       state = JSON.parse(saved);
-      // 레벨 계산 보장
-      calculateLevel();
     } catch (e) {
       console.error("데이터 로드 오류, 상태 초기화", e);
     }
   }
+
+  // 필수 체크 항목 디폴트값 및 호환성 처리
+  if (!state.essentialItems) {
+    state.essentialItems = [
+      { id: 'readOverview', label: '개요 읽기', xpSameDay: 40, xpLate: 20 },
+      { id: 'scanJokbo', label: '족보 훑기', xpSameDay: 40, xpLate: 20 },
+      { id: 'flashcard', label: '플래시카드', xpSameDay: 40, xpLate: 20 },
+      { id: 'easyQuiz', label: '쉬운 퀴즈', xpSameDay: 40, xpLate: 20 },
+      { id: 'solveJokbo', label: '족보 풀기', xpSameDay: 40, xpLate: 20 }
+    ];
+  }
+
+  // 무한 추가 항목 디폴트값 및 호환성 처리
+  if (!state.extraItems) {
+    state.extraItems = [
+      { id: 'review', label: '강의록 회독', xp: 50 },
+      { id: 'quiz', label: '추가 퀴즈', xp: 30 }
+    ];
+  }
+
+  // 추가 항목 값 디폴트 및 마이그레이션 처리
+  if (!state.extraValues) {
+    state.extraValues = {};
+    LECTURES.forEach(lec => {
+      const revCount = state.extraReviews?.[lec.id] || 0;
+      const qzCount = state.extraQuizzes?.[lec.id] || 0;
+      if (revCount > 0 || qzCount > 0) {
+        state.extraValues[lec.id] = {};
+        if (revCount > 0) state.extraValues[lec.id]['review'] = revCount;
+        if (qzCount > 0) state.extraValues[lec.id]['quiz'] = qzCount;
+      }
+    });
+  }
+
+  // 레벨 계산 보장
+  calculateLevel();
 }
 
 function saveState() {
@@ -179,23 +213,22 @@ function calculateTotalXP() {
   // 1. 필수 단계 XP
   LECTURES.forEach(lec => {
     const completions = state.completedEssentials[lec.id] || {};
-    ESSENTIAL_KEYS.forEach(step => {
-      const completedTime = completions[step];
+    state.essentialItems.forEach(item => {
+      const completedTime = completions[item.id];
       if (completedTime) {
         if (isSameDayCompletion(lec.date, completedTime)) {
-          totalXP += XP_SAME_DAY;
+          totalXP += (item.xpSameDay !== undefined ? item.xpSameDay : 40);
         } else {
-          totalXP += XP_LATE;
+          totalXP += (item.xpLate !== undefined ? item.xpLate : 20);
         }
       }
     });
 
-    // 2. 추가 회독 및 퀴즈 XP
-    const reviews = state.extraReviews[lec.id] || 0;
-    totalXP += reviews * XP_EXTRA_REVIEW;
-
-    const quizzes = state.extraQuizzes[lec.id] || 0;
-    totalXP += quizzes * XP_EXTRA_QUIZ;
+    // 2. 추가 항목 XP
+    state.extraItems.forEach(item => {
+      const count = state.extraValues[lec.id]?.[item.id] || 0;
+      totalXP += count * (item.xp !== undefined ? item.xp : 0);
+    });
   });
 
   state.xp = totalXP;
@@ -253,8 +286,8 @@ function updateStreak() {
   
   LECTURES.forEach(lec => {
     const completions = state.completedEssentials[lec.id] || {};
-    ESSENTIAL_KEYS.forEach(step => {
-      const completedTime = completions[step];
+    state.essentialItems.forEach(item => {
+      const completedTime = completions[item.id];
       if (completedTime) {
         // 실제 작동한 시각을 4AM 보정하여 학술적 날짜로 변환
         const activeDay = getAcademicDate(new Date(completedTime));
@@ -465,7 +498,25 @@ function mergeProgressStates(local, remote) {
     });
   });
 
-  // 2. 회독 수 합치기 (최댓값 적용)
+  // 2. 동적 추가 항목 값 합치기 (최댓값 적용)
+  const allExtraLecIds = new Set([
+    ...Object.keys(local.extraValues || {}),
+    ...Object.keys(remote.extraValues || {})
+  ]);
+  merged.extraValues = {};
+  allExtraLecIds.forEach(lecId => {
+    merged.extraValues[lecId] = {};
+    const localLec = local.extraValues?.[lecId] || {};
+    const remoteLec = remote.extraValues?.[lecId] || {};
+    const allItemIds = new Set([...Object.keys(localLec), ...Object.keys(remoteLec)]);
+    allItemIds.forEach(itemId => {
+      const valL = localLec[itemId] || 0;
+      const valR = remoteLec[itemId] || 0;
+      merged.extraValues[lecId][itemId] = Math.max(valL, valR);
+    });
+  });
+
+  // 3. 기존 회독/퀴즈 수 합치기 (구버전 호환용)
   const allReviewIds = new Set([
     ...Object.keys(local.extraReviews || {}),
     ...Object.keys(remote.extraReviews || {})
@@ -477,7 +528,6 @@ function mergeProgressStates(local, remote) {
     merged.extraReviews[id] = Math.max(valL, valR);
   });
 
-  // 3. 추가 퀴즈 수 합치기 (최댓값 적용)
   const allQuizIds = new Set([
     ...Object.keys(local.extraQuizzes || {}),
     ...Object.keys(remote.extraQuizzes || {})
@@ -489,7 +539,11 @@ function mergeProgressStates(local, remote) {
     merged.extraQuizzes[id] = Math.max(valL, valR);
   });
 
-  // 4. Supabase 연동 정보 복원
+  // 4. 동적 설정 병합 (설정이 있는 쪽 선택)
+  merged.essentialItems = remote.essentialItems || local.essentialItems;
+  merged.extraItems = remote.extraItems || local.extraItems;
+
+  // 5. Supabase 연동 정보 복원
   merged.customSupabase = remote.customSupabase?.url ? remote.customSupabase : local.customSupabase;
   
   return merged;
@@ -592,6 +646,9 @@ async function syncPush() {
     completedEssentials: state.completedEssentials,
     extraReviews: state.extraReviews,
     extraQuizzes: state.extraQuizzes,
+    extraValues: state.extraValues,
+    essentialItems: state.essentialItems,
+    extraItems: state.extraItems,
     xp: state.xp,
     level: state.level,
     streak: state.streak,
@@ -712,6 +769,8 @@ function renderTodayFocus() {
   todayLectures.forEach(lec => {
     const card = document.createElement('div');
     card.className = 'lecture-card';
+    const completions = state.completedEssentials[lec.id] || {};
+    
     card.innerHTML = `
       <div class="lecture-info">
         <div class="lecture-meta">
@@ -721,13 +780,13 @@ function renderTodayFocus() {
         <span class="badge warning" style="font-size:0.7rem; background-color:var(--pastel-orange); color:var(--pastel-orange-text); padding: 2px 8px; border-radius:10px; font-weight:600;">당일 완료 XP 2배 적용 ⚡</span>
       </div>
       <div class="essential-steps-grid" data-lecture-id="${lec.id}">
-        ${ESSENTIAL_KEYS.map(step => {
-          const isDone = state.completedEssentials[lec.id]?.[step] ? 'checked' : '';
+        ${state.essentialItems.map(item => {
+          const isDone = completions[item.id] ? 'checked' : '';
           const checkedAttr = isDone ? 'checked' : '';
           return `
             <label class="step-checkbox-label ${isDone}">
-              <input type="checkbox" data-lec-id="${lec.id}" data-step="${step}" ${checkedAttr}>
-              ${KEY_LABELS[step]}
+              <input type="checkbox" data-lec-id="${lec.id}" data-step="${item.id}" ${checkedAttr}>
+              ${item.label}
             </label>
           `;
         }).join('')}
@@ -756,13 +815,13 @@ function renderHeatmap() {
   curriculumDates.forEach(dateStr => {
     // 해당 날짜 강의들
     const dayLecs = LECTURES.filter(l => l.date === dateStr);
-    let totalSteps = dayLecs.length * 5;
+    let totalSteps = dayLecs.length * state.essentialItems.length;
     let completedSteps = 0;
 
     dayLecs.forEach(lec => {
       const completions = state.completedEssentials[lec.id] || {};
-      ESSENTIAL_KEYS.forEach(step => {
-        if (completions[step]) completedSteps++;
+      state.essentialItems.forEach(item => {
+        if (completions[item.id]) completedSteps++;
       });
     });
 
@@ -812,29 +871,57 @@ function renderHeatmap() {
   // 누적 통계치 업데이트
   let totalLecturesCount = LECTURES.length;
   let finishedLecturesCount = 0;
-  let totalReviews = 0;
-  let totalQuizzes = 0;
 
   LECTURES.forEach(lec => {
-    // 한 강당 5개 필수 단계 전부 클리어했으면 수강 완료로 판별
+    // 모든 필수 단계 전부 클리어했으면 수강 완료로 판별
     const comps = state.completedEssentials[lec.id] || {};
-    const isLecDone = ESSENTIAL_KEYS.every(k => comps[k]);
+    const isLecDone = state.essentialItems.every(item => comps[item.id]);
     if (isLecDone) finishedLecturesCount++;
-
-    totalReviews += (state.extraReviews[lec.id] || 0);
-    totalQuizzes += (state.extraQuizzes[lec.id] || 0);
   });
 
   const overallPct = Math.round((finishedLecturesCount / totalLecturesCount) * 100);
   document.getElementById('overall-progress-num').innerText = `${overallPct}%`;
   document.getElementById('overall-fill-bar').style.width = `${overallPct}%`;
 
-  document.getElementById('stat-completed-val').innerText = `${finishedLecturesCount}/${totalLecturesCount}`;
-  document.getElementById('stat-reviews-val').innerText = `${totalReviews}회`;
-  document.getElementById('stat-quizzes-val').innerText = `${totalQuizzes}회`;
+  // 동적 추가 항목 그리드 출력
+  renderStatsGrid(finishedLecturesCount, totalLecturesCount);
 
   // 교수님별 순위(진척률 & 회독)
   renderProfessorLeaderboard();
+}
+
+/**
+ * 동적 통계 수치 그리드 렌더링
+ */
+function renderStatsGrid(finishedLecturesCount, totalLecturesCount) {
+  const container = document.querySelector('.stats-grid');
+  if (!container) return;
+  
+  container.innerHTML = `
+    <div class="stat-box">
+      <div class="stat-val" id="stat-completed-val">${finishedLecturesCount}/${totalLecturesCount}</div>
+      <div class="stat-lbl">올 클리어 차시</div>
+    </div>
+  `;
+  
+  // 동적 추가 항목 누적치 계산 및 추가
+  state.extraItems.forEach((item, idx) => {
+    let totalCount = 0;
+    LECTURES.forEach(lec => {
+      totalCount += (state.extraValues[lec.id]?.[item.id] || 0);
+    });
+    
+    const colors = ['var(--primary-color)', 'var(--pastel-blue-text)', 'var(--pastel-green-text)', 'var(--pastel-orange-text)'];
+    const color = colors[idx % colors.length];
+    
+    const box = document.createElement('div');
+    box.className = 'stat-box';
+    box.innerHTML = `
+      <div class="stat-val" style="color: ${color};">${totalCount}회</div>
+      <div class="stat-lbl">누적 ${item.label}</div>
+    `;
+    container.appendChild(box);
+  });
 }
 
 /**
@@ -845,30 +932,32 @@ function renderProfessorLeaderboard() {
   container.innerHTML = '';
 
   // 교수님 정보 집계
-  const profData = {}; // { profName: { totalEssential: 0, doneEssential: 0, reviews: 0 } }
+  const profData = {}; // { profName: { totalEssential: 0, doneEssential: 0, extraActivity: 0 } }
   
   LECTURES.forEach(lec => {
     if (!profData[lec.professor]) {
-      profData[lec.professor] = { totalEssential: 0, doneEssential: 0, reviews: 0 };
+      profData[lec.professor] = { totalEssential: 0, doneEssential: 0, extraActivity: 0 };
     }
     
     const comps = state.completedEssentials[lec.id] || {};
-    ESSENTIAL_KEYS.forEach(step => {
+    state.essentialItems.forEach(item => {
       profData[lec.professor].totalEssential++;
-      if (comps[step]) {
+      if (comps[item.id]) {
         profData[lec.professor].doneEssential++;
       }
     });
 
-    profData[lec.professor].reviews += (state.extraReviews[lec.id] || 0);
+    state.extraItems.forEach(item => {
+      profData[lec.professor].extraActivity += (state.extraValues[lec.id]?.[item.id] || 0);
+    });
   });
 
-  // 정렬: 진척률 높은 순 -> 회독 높은 순
+  // 정렬: 진척률 높은 순 -> 추가 행동 순
   const sortedProfs = Object.keys(profData).sort((a, b) => {
     const pctA = profData[a].doneEssential / profData[a].totalEssential;
     const pctB = profData[b].doneEssential / profData[b].totalEssential;
     if (pctA !== pctB) return pctB - pctA;
-    return profData[b].reviews - profData[a].reviews;
+    return profData[b].extraActivity - profData[a].extraActivity;
   });
 
   sortedProfs.forEach(prof => {
@@ -879,7 +968,7 @@ function renderProfessorLeaderboard() {
     item.className = 'prof-stat-item';
     item.innerHTML = `
       <span class="prof-name">👨‍⚕️ ${prof}</span>
-      <span class="prof-val">${pct}% (${d.reviews}회독)</span>
+      <span class="prof-val">${pct}% (${d.extraActivity}회 추가)</span>
     `;
     container.appendChild(item);
   });
@@ -973,7 +1062,7 @@ function renderLectureCards(dateStr, dayLecs) {
   const listContainer = document.getElementById(`card-list-${dateStr}`);
   if (!listContainer) return;
   
-  let totalSteps = dayLecs.length * 5;
+  let totalSteps = dayLecs.length * state.essentialItems.length;
   let completedSteps = 0;
 
   listContainer.innerHTML = '';
@@ -983,12 +1072,8 @@ function renderLectureCards(dateStr, dayLecs) {
     card.className = 'lecture-card';
 
     const completions = state.completedEssentials[lec.id] || {};
-    const reviewsCount = state.extraReviews[lec.id] || 0;
-    const quizzesCount = state.extraQuizzes[lec.id] || 0;
     
     let sameDayBonusActive = false;
-    
-    // 당일 완료 가능 기간인지 체크하기 위함 (수강 당일 밤 4시 이전이면 타이틀 우측에 보너스 마크)
     const academicToday = getAcademicDate();
     if (lec.date === academicToday) {
       sameDayBonusActive = true;
@@ -1003,10 +1088,10 @@ function renderLectureCards(dateStr, dayLecs) {
         ${sameDayBonusActive ? `<span class="badge" style="font-size:0.65rem; background-color:var(--pastel-orange); color:var(--pastel-orange-text); padding:2px 6px; border-radius:8px; font-weight:600; animation:pulseWarning 1.2s infinite alternate;">2배 보너스 중 ⚡</span>` : ''}
       </div>
       
-      <!-- 필수 5단계 체크박스 -->
+      <!-- 필수 체크박스 -->
       <div class="essential-steps-grid" data-lecture-id="${lec.id}">
-        ${ESSENTIAL_KEYS.map(step => {
-          const isDone = completions[step];
+        ${state.essentialItems.map(item => {
+          const isDone = completions[item.id];
           const isDoneClass = isDone ? 'checked' : '';
           const checkedAttr = isDone ? 'checked' : '';
           
@@ -1022,37 +1107,33 @@ function renderLectureCards(dateStr, dayLecs) {
 
           return `
             <label class="step-checkbox-label ${isDoneClass}" title="${tooltip}">
-              <input type="checkbox" data-lec-id="${lec.id}" data-step="${step}" ${checkedAttr}>
-              ${KEY_LABELS[step]}
+              <input type="checkbox" data-lec-id="${lec.id}" data-step="${item.id}" ${checkedAttr}>
+              ${item.label}
             </label>
           `;
         }).join('')}
       </div>
       
       <!-- 무한 추가 컨트롤러 -->
-      <div class="extra-actions">
-        <div class="extra-btn-group">
-          <button class="extra-btn review ${reviewsCount > 0 ? 'has-value' : ''}" data-lec-id="${lec.id}" data-action="review">
-            <span>📖 강의록 회독</span>
-            <span class="badge" id="badge-rev-${lec.id}">${reviewsCount}회</span>
-          </button>
-          ${reviewsCount > 0 ? `
-            <button class="extra-minus-btn review" data-lec-id="${lec.id}" data-action="review-minus" title="회독 수 1회 감소">
-              &minus;
-            </button>
-          ` : ''}
-        </div>
-        <div class="extra-btn-group">
-          <button class="extra-btn quiz ${quizzesCount > 0 ? 'has-value' : ''}" data-lec-id="${lec.id}" data-action="quiz">
-            <span>❓ 추가 퀴즈</span>
-            <span class="badge" id="badge-quiz-${lec.id}">${quizzesCount}회</span>
-          </button>
-          ${quizzesCount > 0 ? `
-            <button class="extra-minus-btn quiz" data-lec-id="${lec.id}" data-action="quiz-minus" title="퀴즈 횟수 1회 감소">
-              &minus;
-            </button>
-          ` : ''}
-        </div>
+      <div class="extra-actions" style="display:flex; flex-wrap:wrap; gap:8px;">
+        ${state.extraItems.map((item, idx) => {
+          const count = state.extraValues[lec.id]?.[item.id] || 0;
+          const colors = ['review', 'quiz'];
+          const colorClass = colors[idx % colors.length];
+          return `
+            <div class="extra-btn-group" style="flex:1; min-width:120px; display:flex; gap:6px; align-items:stretch;">
+              <button class="extra-btn ${colorClass} ${count > 0 ? 'has-value' : ''}" data-lec-id="${lec.id}" data-item-id="${item.id}" data-action="plus">
+                <span>${item.label}</span>
+                <span class="badge">${count}회</span>
+              </button>
+              ${count > 0 ? `
+                <button class="extra-minus-btn ${colorClass}" data-lec-id="${lec.id}" data-item-id="${item.id}" data-action="minus" title="${item.label} 1회 감소">
+                  &minus;
+                </button>
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
       </div>
     `;
 
@@ -1138,24 +1219,23 @@ function handleStepCheckboxChange(e) {
 function handleExtraButtonClick(e) {
   const btn = e.currentTarget;
   const lecId = btn.getAttribute('data-lec-id');
+  const itemId = btn.getAttribute('data-item-id');
   const action = btn.getAttribute('data-action');
 
   let isDecrease = false;
 
-  if (action === 'review') {
-    if (!state.extraReviews[lecId]) state.extraReviews[lecId] = 0;
-    state.extraReviews[lecId]++;
-  } else if (action === 'review-minus') {
-    if (state.extraReviews[lecId] && state.extraReviews[lecId] > 0) {
-      state.extraReviews[lecId]--;
-      isDecrease = true;
+  if (!state.extraValues[lecId]) {
+    state.extraValues[lecId] = {};
+  }
+
+  if (action === 'plus') {
+    if (!state.extraValues[lecId][itemId]) {
+      state.extraValues[lecId][itemId] = 0;
     }
-  } else if (action === 'quiz') {
-    if (!state.extraQuizzes[lecId]) state.extraQuizzes[lecId] = 0;
-    state.extraQuizzes[lecId]++;
-  } else if (action === 'quiz-minus') {
-    if (state.extraQuizzes[lecId] && state.extraQuizzes[lecId] > 0) {
-      state.extraQuizzes[lecId]--;
+    state.extraValues[lecId][itemId]++;
+  } else if (action === 'minus') {
+    if (state.extraValues[lecId][itemId] && state.extraValues[lecId][itemId] > 0) {
+      state.extraValues[lecId][itemId]--;
       isDecrease = true;
     }
   }
@@ -1242,18 +1322,34 @@ function setupUIListeners() {
     document.getElementById('supabase-url').value = state.customSupabase?.url || '';
     document.getElementById('supabase-key').value = state.customSupabase?.key || '';
     
+    // 커스텀 관리 에디터 그리기
+    renderCustomItemsEditor();
+    
     settingsModal.classList.add('open');
   });
   
   closeSettingsBtn.addEventListener('click', () => {
     settingsModal.classList.remove('open');
+    renderApp(); // 닫힐 때 전체 리프레시 반영
   });
 
   settingsModal.addEventListener('click', (e) => {
     if (e.target === settingsModal) {
       settingsModal.classList.remove('open');
+      renderApp(); // 바깥 클릭 닫기 시에도 리프레시
     }
   });
+
+  // 커스텀 항목 추가 버튼 이벤트 바인딩
+  const addEssentialBtn = document.getElementById('add-essential-item-btn');
+  const addExtraBtn = document.getElementById('add-extra-item-btn');
+  
+  if (addEssentialBtn) {
+    addEssentialBtn.addEventListener('click', addEssentialItem);
+  }
+  if (addExtraBtn) {
+    addExtraBtn.addEventListener('click', addExtraItem);
+  }
 
   // 오디오 토글
   const audioBtn = document.getElementById('audio-toggle-btn');
@@ -1359,8 +1455,20 @@ function setupUIListeners() {
     if (confirm('⚠️ 경고: 모든 학습 진도, 스트릭, 레벨이 0으로 완전히 초기화되며 복구할 수 없습니다. 정말 리셋하시겠습니까?')) {
       state = {
         completedEssentials: {},
-        extraReviews: {},
-        extraQuizzes: {},
+        extraReviews: {}, // for compatibility
+        extraQuizzes: {},  // for compatibility
+        extraValues: {},
+        essentialItems: [
+          { id: 'readOverview', label: '개요 읽기', xpSameDay: 40, xpLate: 20 },
+          { id: 'scanJokbo', label: '족보 훑기', xpSameDay: 40, xpLate: 20 },
+          { id: 'flashcard', label: '플래시카드', xpSameDay: 40, xpLate: 20 },
+          { id: 'easyQuiz', label: '쉬운 퀴즈', xpSameDay: 40, xpLate: 20 },
+          { id: 'solveJokbo', label: '족보 풀기', xpSameDay: 40, xpLate: 20 }
+        ],
+        extraItems: [
+          { id: 'review', label: '강의록 회독', xp: 50 },
+          { id: 'quiz', label: '추가 퀴즈', xp: 30 }
+        ],
         xp: 0,
         level: 1,
         streak: 0,
@@ -1375,6 +1483,272 @@ function setupUIListeners() {
     }
   });
 }
+
+// ==========================================================================
+// 10-2. 커스텀 항목 설정 실시간 CRUD 렌더러 및 도우미 함수
+// ==========================================================================
+function renderCustomItemsEditor() {
+  const essentialContainer = document.getElementById('essential-items-manage-list');
+  const extraContainer = document.getElementById('extra-items-manage-list');
+  
+  if (!essentialContainer || !extraContainer) return;
+  
+  // 1. 필수 완료 항목 목록 렌더링
+  essentialContainer.innerHTML = '';
+  state.essentialItems.forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.className = 'custom-item-row';
+    row.innerHTML = `
+      <input type="text" class="item-label-input" value="${item.label}" data-index="${idx}" data-type="essential" placeholder="항목 이름">
+      <div class="xp-inputs-container">
+        <span class="xp-input-label">당일:</span>
+        <input type="number" class="item-xp-input same-day" value="${item.xpSameDay || 40}" data-index="${idx}" data-type="essential" min="0" step="5">
+        <span class="xp-input-label">지각:</span>
+        <input type="number" class="item-xp-input late" value="${item.xpLate || 20}" data-index="${idx}" data-type="essential" min="0" step="5">
+      </div>
+      <button class="delete-item-btn" data-index="${idx}" data-type="essential" title="삭제">🗑️</button>
+    `;
+    
+    row.querySelector('.item-label-input').addEventListener('input', handleItemConfigChange);
+    row.querySelector('.item-xp-input.same-day').addEventListener('input', handleItemConfigChange);
+    row.querySelector('.item-xp-input.late').addEventListener('input', handleItemConfigChange);
+    row.querySelector('.delete-item-btn').addEventListener('click', deleteEssentialItem);
+    
+    essentialContainer.appendChild(row);
+  });
+  
+  // 2. 무한 추가 항목 목록 렌더링
+  extraContainer.innerHTML = '';
+  state.extraItems.forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.className = 'custom-item-row';
+    row.innerHTML = `
+      <input type="text" class="item-label-input" value="${item.label}" data-index="${idx}" data-type="extra" placeholder="항목 이름">
+      <div class="xp-inputs-container">
+        <span class="xp-input-label">XP:</span>
+        <input type="number" class="item-xp-input extra-xp" value="${item.xp || 30}" data-index="${idx}" data-type="extra" min="0" step="5">
+      </div>
+      <button class="delete-item-btn" data-index="${idx}" data-type="extra" title="삭제">🗑️</button>
+    `;
+    
+    row.querySelector('.item-label-input').addEventListener('input', handleItemConfigChange);
+    row.querySelector('.item-xp-input.extra-xp').addEventListener('input', handleItemConfigChange);
+    row.querySelector('.delete-item-btn').addEventListener('click', deleteExtraItem);
+    
+    extraContainer.appendChild(row);
+  });
+}
+
+function handleItemConfigChange(e) {
+  const index = parseInt(e.target.getAttribute('data-index'));
+  const type = e.target.getAttribute('data-type');
+  const val = e.target.value;
+  
+  if (type === 'essential') {
+    const item = state.essentialItems[index];
+    if (e.target.classList.contains('item-label-input')) {
+      item.label = val;
+    } else if (e.target.classList.contains('same-day')) {
+      item.xpSameDay = parseInt(val) || 0;
+    } else if (e.target.classList.contains('late')) {
+      item.xpLate = parseInt(val) || 0;
+    }
+  } else if (type === 'extra') {
+    const item = state.extraItems[index];
+    if (e.target.classList.contains('item-label-input')) {
+      item.label = val;
+    } else if (e.target.classList.contains('extra-xp')) {
+      item.xp = parseInt(val) || 0;
+    }
+  }
+  
+  saveState();
+}
+
+function deleteEssentialItem(e) {
+  const index = parseInt(e.currentTarget.getAttribute('data-index'));
+  if (confirm(`'${state.essentialItems[index].label}' 필수 항목을 정말 삭제하시겠습니까?\n체크해 두었던 완료 상태는 내부적으로 유지되나 보이지 않습니다.`)) {
+    state.essentialItems.splice(index, 1);
+    saveState();
+    renderCustomItemsEditor();
+  }
+}
+
+function deleteExtraItem(e) {
+  const index = parseInt(e.currentTarget.getAttribute('data-index'));
+  if (confirm(`'${state.extraItems[index].label}' 추가 항목을 정말 삭제하시겠습니까?\n누적 횟수 완료 기록은 보관되나 메인 카드에 노출되지 않습니다.`)) {
+    state.extraItems.splice(index, 1);
+    saveState();
+    renderCustomItemsEditor();
+  }
+}
+
+function addEssentialItem() {
+  const newId = 'essential_' + Date.now();
+  state.essentialItems.push({
+    id: newId,
+    label: '새 필수 단계',
+    xpSameDay: 40,
+    xpLate: 20
+  });
+  saveState();
+  renderCustomItemsEditor();
+}
+
+function addExtraItem() {
+  const newId = 'extra_' + Date.now();
+  state.extraItems.push({
+    id: newId,
+    label: '새 추가 활동',
+    xp: 30
+  });
+  saveState();
+  renderCustomItemsEditor();
+}
+
+// ==========================================================================
+// 10-3. 도움말/튜토리얼 슬라이더 캐러셀 및 배너 리스너
+// ==========================================================================
+let currentSlideIdx = 0;
+function setupTutorialListeners() {
+  const helpModal = document.getElementById('help-modal');
+  const helpBtn = document.getElementById('help-btn');
+  const closeHelpBtn = document.getElementById('close-help-btn');
+  
+  const slides = document.querySelectorAll('.tutorial-slide');
+  const dots = document.querySelectorAll('.carousel-dots .dot');
+  const prevBtn = document.getElementById('prev-slide-btn');
+  const nextBtn = document.getElementById('next-slide-btn');
+  
+  if (!helpModal || !helpBtn || !closeHelpBtn) return;
+  
+  helpBtn.addEventListener('click', () => {
+    currentSlideIdx = 0;
+    showSlide(0);
+    helpModal.classList.add('open');
+  });
+  
+  closeHelpBtn.addEventListener('click', () => {
+    helpModal.classList.remove('open');
+  });
+  
+  helpModal.addEventListener('click', (e) => {
+    if (e.target === helpModal) {
+      helpModal.classList.remove('open');
+    }
+  });
+  
+  function showSlide(idx) {
+    slides.forEach((slide, sIdx) => {
+      slide.classList.toggle('active', sIdx === idx);
+    });
+    dots.forEach((dot, dIdx) => {
+      dot.classList.toggle('active', dIdx === idx);
+    });
+    
+    currentSlideIdx = idx;
+    prevBtn.disabled = idx === 0;
+    
+    if (idx === slides.length - 1) {
+      nextBtn.innerText = '완료';
+    } else {
+      nextBtn.innerText = '다음';
+    }
+  }
+  
+  prevBtn.addEventListener('click', () => {
+    if (currentSlideIdx > 0) {
+      showSlide(currentSlideIdx - 1);
+    }
+  });
+  
+  nextBtn.addEventListener('click', () => {
+    if (currentSlideIdx < slides.length - 1) {
+      showSlide(currentSlideIdx + 1);
+    } else {
+      helpModal.classList.remove('open');
+      dismissTipBanner();
+    }
+  });
+  
+  dots.forEach((dot, dIdx) => {
+    dot.addEventListener('click', () => {
+      showSlide(dIdx);
+    });
+  });
+}
+
+function setupTipBannerListeners() {
+  const tipBanner = document.getElementById('quick-tip-banner');
+  const closeTipBtn = document.getElementById('close-tip-banner-btn');
+  
+  if (!tipBanner || !closeTipBtn) return;
+  
+  const isDismissed = localStorage.getItem('tip_banner_dismissed') === 'true';
+  if (isDismissed) {
+    tipBanner.classList.add('hidden');
+  }
+  
+  closeTipBtn.addEventListener('click', () => {
+    dismissTipBanner();
+  });
+}
+
+function dismissTipBanner() {
+  const tipBanner = document.getElementById('quick-tip-banner');
+  if (tipBanner) {
+    tipBanner.classList.add('hidden');
+    localStorage.setItem('tip_banner_dismissed', 'true');
+  }
+}
+
+// ==========================================================================
+// 10-4. PWA 설치 및 앱 다운로드 프롬프트 리스너
+// ==========================================================================
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  // 브라우저의 기본 설치 프롬프트 억제
+  e.preventDefault();
+  // 이벤트를 전역에 저장
+  deferredPrompt = e;
+  
+  // 설치 버튼 활성화 및 표시
+  const installBtn = document.getElementById('pwa-install-btn');
+  if (installBtn) {
+    installBtn.style.display = 'block';
+  }
+});
+
+function setupPWAInstallListeners() {
+  const installBtn = document.getElementById('pwa-install-btn');
+  if (!installBtn) return;
+  
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    
+    // 설치 유도
+    deferredPrompt.prompt();
+    
+    // 사용자 선택 확인
+    const { outcome } = await deferredPrompt.userChoice;
+    console.log(`PWA 설치 결정: ${outcome}`);
+    
+    // 사용 처리가 끝나면 프롬프트 청소 및 버튼 숨김
+    deferredPrompt = null;
+    installBtn.style.display = 'none';
+  });
+}
+
+// 설치 완료 이벤트 리스너
+window.addEventListener('appinstalled', (evt) => {
+  console.log('순환기 2 진도 체크표 PWA 앱이 이 기기에 성공적으로 설치되었습니다!');
+  const installBtn = document.getElementById('pwa-install-btn');
+  if (installBtn) {
+    installBtn.style.display = 'none';
+  }
+  alert('🎉 앱 설치가 완료되었습니다! 홈 화면의 앱 아이콘을 터치하여 전체 화면으로 쾌적하게 학습을 시작해 보세요.');
+});
 
 // ==========================================================================
 // 11. 최초 어플리케이션 구동 진입점 (DOM Ready)
@@ -1392,6 +1766,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 4. 모달 등 리스너 부착
   setupUIListeners();
+  
+  // 4-2. 도움말 캐러셀 및 배너 리스너 부착
+  setupTutorialListeners();
+  setupTipBannerListeners();
+  
+  // 4-3. PWA 설치 다운로드 버튼 리스너 부착
+  setupPWAInstallListeners();
 
   // 5. 전체 UI 최초 렌더링
   renderApp();
