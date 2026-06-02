@@ -1,0 +1,1173 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+
+/* ==========================================================================
+   Design System & Theme Tokens (Pastel & Minimal Dual Theme)
+   ========================================================================== */
+:root {
+  /* Font Family */
+  --font-sans: 'Outfit', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  
+  /* Transition Speed */
+  --transition-speed: 0.3s;
+  --transition-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Light Theme Variables (Default) */
+  --bg-primary: #FAF9F6;       /* 따뜻한 본/아이보리 톤 */
+  --bg-secondary: #FFFFFF;     /* 카드 및 대화상자 배경 */
+  --bg-hover: #F3F1EC;
+  --text-primary: #2C2A29;     /* 소프트 차콜 블랙 */
+  --text-secondary: #706E6B;   /* 중간 톤 웜그레이 */
+  --text-muted: #A3A19E;
+  --border-color: #E6E4DF;     /* 부드러운 테두리 */
+  
+  /* Pastel Accent Colors (Light) */
+  --pastel-purple: #E8E3F5;
+  --pastel-purple-text: #5F4B8B;
+  --pastel-green: #E2F5E9;
+  --pastel-green-text: #2D6A4F;
+  --pastel-blue: #E1F0F7;
+  --pastel-blue-text: #1D4E89;
+  --pastel-orange: #FDF0E6;
+  --pastel-orange-text: #C45A11;
+  --pastel-red: #FCECE9;
+  --pastel-red-text: #C1272D;
+
+  /* State Colors */
+  --primary-color: #7E6BC9;    /* 메인 파스텔 퍼플 */
+  --primary-glow: rgba(126, 107, 201, 0.2);
+  --success-color: #38B000;
+  --streak-color: #FF7A00;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 8px 24px rgba(44, 42, 41, 0.06);
+  --shadow-lg: 0 16px 40px rgba(44, 42, 41, 0.12);
+  --card-radius: 18px;
+}
+
+[data-theme="dark"] {
+  /* Dark Theme Variables */
+  --bg-primary: #141412;       /* 깊은 다크 웜그레이 */
+  --bg-secondary: #1C1C19;     /* 카드 및 대화상자 배경 */
+  --bg-hover: #272723;
+  --text-primary: #E3E1DD;     /* 부드러운 오프화이트 */
+  --text-secondary: #A09E9B;   /* 차분한 회색 */
+  --text-muted: #6B6A67;
+  --border-color: #2F2F2B;
+  
+  /* Pastel Accent Colors (Dark) */
+  --pastel-purple: #2D273B;
+  --pastel-purple-text: #D6C7FF;
+  --pastel-green: #1F2E24;
+  --pastel-green-text: #A7E9C3;
+  --pastel-blue: #1A2836;
+  --pastel-blue-text: #B4DBFF;
+  --pastel-orange: #362419;
+  --pastel-orange-text: #FFC093;
+  --pastel-red: #351C1A;
+  --pastel-red-text: #FFB3B3;
+
+  /* State Colors */
+  --primary-color: #A393EB;
+  --primary-glow: rgba(163, 147, 235, 0.3);
+  --success-color: #4AD66D;
+  --streak-color: #FFA351;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* ==========================================================================
+   Global Reset & Base Styles
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  transition: background-color var(--transition-speed), color var(--transition-speed);
+  padding: 24px 16px;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+
+.app-container {
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: relative;
+}
+
+/* ==========================================================================
+   UI Components & Navigation Header
+   ========================================================================== */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--card-radius);
+  box-shadow: var(--shadow-sm);
+  transition: background-color var(--transition-speed), border-color var(--transition-speed);
+}
+
+.brand-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-info h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-info h1 span.badge {
+  font-size: 0.7rem;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background-color: var(--pastel-purple);
+  color: var(--pastel-purple-text);
+  text-transform: uppercase;
+}
+
+.brand-info p {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+button.icon-btn {
+  background: none;
+  border: 1px solid var(--border-color);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-size: 1.1rem;
+  transition: all 0.2s var(--transition-bounce);
+  background-color: var(--bg-secondary);
+}
+
+button.icon-btn:hover {
+  transform: scale(1.05);
+  background-color: var(--bg-hover);
+  border-color: var(--text-secondary);
+}
+
+button.icon-btn:active {
+  transform: scale(0.95);
+}
+
+/* ==========================================================================
+   RPG Gamification & Streaks Panel
+   ========================================================================== */
+.gamification-panel {
+  display: grid;
+  grid-template-columns: 1fr 120px;
+  gap: 16px;
+}
+
+@media (max-width: 600px) {
+  .gamification-panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rpg-card {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--card-radius);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: all var(--transition-speed);
+}
+
+.rpg-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.level-badge-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.level-num {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--primary-color);
+  text-shadow: 0 2px 10px var(--primary-glow);
+}
+
+.title-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.title-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.title-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.xp-ratio {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.xp-progress-bar {
+  width: 100%;
+  height: 12px;
+  background-color: var(--bg-primary);
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid var(--border-color);
+}
+
+.xp-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--primary-color), #c2b5ff);
+  border-radius: 10px;
+  transition: width 0.6s cubic-bezier(0.1, 0.8, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+/* XP 게이지 물결 효과 */
+.xp-fill::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.4) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: shine 2s infinite linear;
+}
+
+@keyframes shine {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.streak-card {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--card-radius);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all var(--transition-speed);
+  text-align: center;
+}
+
+.streak-fire {
+  font-size: 2.2rem;
+  color: var(--text-muted);
+  transition: transform 0.3s var(--transition-bounce), color 0.3s;
+}
+
+.streak-fire.active {
+  color: var(--streak-color);
+  animation: flameWiggle 1.5s infinite ease-in-out;
+  text-shadow: 0 4px 15px rgba(255, 122, 0, 0.4);
+}
+
+@keyframes flameWiggle {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.15) rotate(-3deg); }
+  75% { transform: scale(1.15) rotate(3deg); }
+}
+
+.streak-count {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.streak-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   Today's Focus & Doom Countdown Timer
+   ========================================================================== */
+.today-focus-panel {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--card-radius);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.panel-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.countdown-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 30px;
+  background-color: var(--pastel-red);
+  color: var(--pastel-red-text);
+  font-weight: 600;
+  font-size: 0.8rem;
+  border: 1px solid rgba(193, 39, 45, 0.1);
+  transition: all 0.3s;
+}
+
+/* 마감 임박 시 심장박동 효과 */
+.countdown-container.urgent {
+  animation: pulseWarning 1s infinite alternate;
+}
+
+@keyframes pulseWarning {
+  0% { transform: scale(1); box-shadow: 0 0 0 rgba(193, 39, 45, 0); }
+  100% { transform: scale(1.03); box-shadow: 0 0 8px rgba(193, 39, 45, 0.3); }
+}
+
+.countdown-timer {
+  font-family: monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.today-empty {
+  text-align: center;
+  padding: 30px 10px;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  background-color: var(--bg-primary);
+  border-radius: 12px;
+  border: 1px dashed var(--border-color);
+}
+
+.today-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ==========================================================================
+   Curriculum Grid & Accordion List
+   ========================================================================== */
+.curriculum-container {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.section-divider {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+  margin-top: 10px;
+  margin-bottom: 2px;
+  text-transform: uppercase;
+}
+
+.day-accordion {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-speed);
+}
+
+.day-header {
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  background-color: var(--bg-secondary);
+  transition: background-color 0.2s;
+}
+
+.day-header:hover {
+  background-color: var(--bg-hover);
+}
+
+.day-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.day-date-label {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.day-progress-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.day-progress-badge.all-clear {
+  background-color: var(--pastel-green);
+  color: var(--pastel-green-text);
+}
+
+.day-progress-badge.in-progress {
+  background-color: var(--pastel-blue);
+  color: var(--pastel-blue-text);
+}
+
+.day-progress-badge.not-started {
+  background-color: var(--bg-primary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.day-chevron {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  transition: transform var(--transition-speed) var(--transition-bounce);
+}
+
+.day-accordion.open .day-chevron {
+  transform: rotate(180deg);
+}
+
+.day-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+  border-top: 0px solid var(--border-color);
+  background-color: var(--bg-primary);
+}
+
+.day-accordion.open .day-content {
+  border-top-width: 1px;
+}
+
+.lecture-cards-list {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Lecture Card UI */
+.lecture-card {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.lecture-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.lecture-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.lecture-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lecture-period {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.lecture-prof-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background-color: var(--pastel-blue);
+  color: var(--pastel-blue-text);
+  font-size: 0.65rem;
+  font-weight: 500;
+}
+
+.lecture-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.4;
+  margin-top: 4px;
+}
+
+/* Essential Steps Checkboxes Grid */
+.essential-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  background-color: var(--bg-primary);
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+}
+
+@media (max-width: 600px) {
+  .essential-steps-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  /* 5번째 아이템이 모바일에서 꽉 차게 */
+  .essential-steps-grid label:nth-child(5) {
+    grid-column: span 2;
+  }
+}
+
+.step-checkbox-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 4px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-align: center;
+  transition: all 0.2s var(--transition-bounce);
+  user-select: none;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.step-checkbox-label:hover {
+  background-color: var(--bg-hover);
+  transform: translateY(-1px);
+}
+
+.step-checkbox-label input[type="checkbox"] {
+  display: none; /* 숨기고 디자인 커스텀 */
+}
+
+/* 체크박스 커스텀 원형 아이콘 */
+.step-checkbox-label::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--text-muted);
+  display: inline-block;
+  transition: all 0.2s var(--transition-bounce);
+}
+
+/* 활성화 상태 */
+.step-checkbox-label.checked {
+  background-color: var(--pastel-green);
+  color: var(--pastel-green-text);
+  border-color: rgba(45, 106, 79, 0.2);
+}
+
+.step-checkbox-label.checked::before {
+  border-color: var(--pastel-green-text);
+  background-color: var(--pastel-green-text);
+  box-shadow: inset 0 0 0 2px var(--pastel-green);
+}
+
+.step-checkbox-label.checked:active {
+  transform: scale(0.95);
+}
+
+/* Extra Actions Section (무한 회독 & 추가 퀴즈) */
+.extra-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.extra-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--border-color);
+  background-color: var(--bg-secondary);
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: all 0.2s;
+  color: var(--text-primary);
+}
+
+.extra-btn:hover {
+  background-color: var(--bg-hover);
+  border-style: solid;
+}
+
+.extra-btn.review:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.extra-btn.quiz:hover {
+  border-color: var(--pastel-blue-text);
+  color: var(--pastel-blue-text);
+}
+
+.extra-btn span.badge {
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  transition: all 0.2s;
+  min-width: 24px;
+  text-align: center;
+}
+
+.extra-btn.review.has-value span.badge {
+  background-color: var(--pastel-purple);
+  color: var(--pastel-purple-text);
+  border-color: transparent;
+  font-weight: 700;
+}
+
+.extra-btn.quiz.has-value span.badge {
+  background-color: var(--pastel-blue);
+  color: var(--pastel-blue-text);
+  border-color: transparent;
+  font-weight: 700;
+}
+
+/* Extra Action Button Group & Minus Button */
+.extra-btn-group {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.extra-minus-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-secondary);
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.extra-minus-btn:hover {
+  background-color: var(--pastel-red);
+  border-color: var(--pastel-red-text);
+  color: var(--pastel-red-text);
+  transform: translateY(-1px);
+}
+
+.extra-minus-btn:active {
+  transform: scale(0.95);
+}
+
+/* ==========================================================================
+   Statistics Panel Dashboard & Heatmap
+   ========================================================================== */
+.stats-dashboard {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--card-radius);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.overall-progress-container {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.overall-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.overall-progress-bar {
+  width: 100%;
+  height: 16px;
+  background-color: var(--bg-primary);
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+}
+
+.overall-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #51cf66, #37b24d);
+  border-radius: 10px;
+  transition: width 0.8s var(--transition-bounce);
+}
+
+/* Grid of mini stats */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 500px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stat-box {
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+}
+
+.stat-val {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.stat-lbl {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+  margin-top: 2px;
+  text-transform: uppercase;
+}
+
+/* 교수님별 성과 리스트 */
+.prof-stats-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 6px;
+}
+
+@media (max-width: 600px) {
+  .prof-stats-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.prof-stat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.prof-stat-item span.prof-name {
+  color: var(--text-primary);
+}
+
+.prof-stat-item span.prof-val {
+  color: var(--text-secondary);
+}
+
+/* 캘린더 스트릭 잔디 맵 */
+.streak-heatmap-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr); /* 6월 1일부터 12일까지 대략적인 주차별 혹은 날짜별 칸 */
+  gap: 6px;
+}
+
+.heatmap-day {
+  aspect-ratio: 1;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.heatmap-day:hover {
+  transform: scale(1.08);
+  box-shadow: var(--shadow-sm);
+  border-color: var(--text-secondary);
+}
+
+.heatmap-day-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.heatmap-day-pct {
+  font-size: 0.55rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* 진척도 색상 레벨 */
+.heatmap-day.lvl-0 { background-color: var(--bg-primary); }
+.heatmap-day.lvl-1 { background-color: #d3f9d8; color: #2b8a3e; }
+.heatmap-day.lvl-2 { background-color: #b2f2bb; color: #2b8a3e; }
+.heatmap-day.lvl-3 { background-color: #8ce99a; color: #2b8a3e; }
+.heatmap-day.lvl-4 { background-color: #51cf66; color: #ffffff; }
+.heatmap-day.lvl-4 .heatmap-day-label { color: #ffffff; }
+.heatmap-day.lvl-4 .heatmap-day-pct { color: rgba(255,255,255,0.8); }
+
+/* 다크모드 잔디 색상 */
+[data-theme="dark"] .heatmap-day.lvl-1 { background-color: #1b2e21; color: #a7e9c3; }
+[data-theme="dark"] .heatmap-day.lvl-2 { background-color: #1d4029; color: #a7e9c3; }
+[data-theme="dark"] .heatmap-day.lvl-3 { background-color: #245c38; color: #a7e9c3; }
+[data-theme="dark"] .heatmap-day.lvl-4 { background-color: #2b8a3e; color: #ffffff; }
+
+/* 툴팁 */
+.heatmap-day::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 125%;
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background-color: var(--text-primary);
+  color: var(--bg-primary);
+  font-size: 0.65rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-md);
+  z-index: 10;
+}
+
+.heatmap-day:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==========================================================================
+   Modals & Settings Panel
+   ========================================================================== */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: rgba(20, 20, 18, 0.4);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  padding: 16px;
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-content {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--card-radius);
+  width: 100%;
+  max-width: 460px;
+  padding: 24px;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(20px);
+  transition: transform 0.3s var(--transition-bounce);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal-overlay.open .modal-content {
+  transform: translateY(0);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 12px;
+}
+
+.modal-header h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 1.25rem;
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.form-group input {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.85rem;
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+.sync-code-box {
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+
+.sync-code-val {
+  font-family: monospace;
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: var(--primary-color);
+}
+
+.btn-primary {
+  background-color: var(--primary-color);
+  color: #ffffff;
+  border: none;
+  padding: 12px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-primary:hover {
+  background-color: #6d58b8;
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 10px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  font-family: inherit;
+}
+
+.btn-secondary:hover {
+  background-color: var(--bg-hover);
+}
+
+.sync-btn-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.supabase-toggle-btn {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--primary-color);
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: underline;
+  margin-top: 4px;
+}
+
+.supabase-fields {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px dashed var(--border-color);
+  padding-top: 12px;
+  margin-top: 4px;
+}
+
+.supabase-fields.open {
+  display: flex;
+}
+
+/* ==========================================================================
+   Level Up Celebration Modal / Toast
+   ========================================================================== */
+.level-up-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background-color: var(--primary-color);
+  color: #ffffff;
+  padding: 16px 28px;
+  border-radius: 50px;
+  box-shadow: var(--shadow-lg);
+  z-index: 200;
+  font-weight: 700;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 0.5s var(--transition-bounce), opacity 0.3s;
+}
+
+.level-up-toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Canvas for Confetti
+   ========================================================================== */
+#confetti-canvas {
+  position: fixed;
+  top: 0; left: 0; width: 100vw; height: 100vh;
+  z-index: 99;
+  pointer-events: none;
+}

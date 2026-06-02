@@ -1,0 +1,18 @@
+{
+  "name": "순환기 2 공부 진도 체크표",
+  "short_name": "순환기 2",
+  "description": "순환기 2 블록 강의 일정을 체크하고 레벨업하는 동기부여 스터디 앱",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#7E6BC9",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

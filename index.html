@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>순환기 2 공부 진도 체크표 🩺</title>
+  <meta name="description" content="순환기 2 블록 교육 과정 공부 진도를 시각화하고 동기부여를 주는 게이밍 학습 플래너">
+  <link rel="stylesheet" href="style.css">
+  <!-- PWA 지원을 위한 메타 태그 및 매니페스트 연동 -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#FAF9F6">
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+
+  <!-- 뒷배경 축하 폭죽용 Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-container">
+    
+    <!-- HEADER AREA -->
+    <header>
+      <div class="brand-info">
+        <h1>순환기 2 진도 체크표 <span class="badge">Cardio</span></h1>
+        <p>의대 학습 진척도 및 무한 복습 가이드</p>
+      </div>
+      <div class="header-controls">
+        <button id="theme-toggle-btn" class="icon-btn" title="테마 전환" aria-label="테마 전환">🌙</button>
+        <button id="audio-toggle-btn" class="icon-btn" title="음소거 전환" aria-label="음소거 전환">🔊</button>
+        <button id="open-settings-btn" class="icon-btn" title="동기화 및 설정" aria-label="동기화 및 설정">⚙️</button>
+      </div>
+    </header>
+
+    <!-- RPG STATUS PANEL & STREAK -->
+    <section class="gamification-panel">
+      <!-- RPG 레벨 성장 카드 -->
+      <div class="rpg-card">
+        <div class="rpg-header">
+          <div class="level-badge-container">
+            <span class="level-num" id="level-num">1</span>
+            <div class="title-info">
+              <span class="title-label">현재 등급</span>
+              <span class="title-name" id="title-name">예과 의대생 🌱</span>
+            </div>
+          </div>
+          <span class="xp-ratio" id="xp-ratio-val">0 / 200 XP</span>
+        </div>
+        <div class="xp-progress-bar">
+          <div class="xp-fill" id="xp-fill-bar"></div>
+        </div>
+      </div>
+
+      <!-- 스트릭 연속 불꽃 카드 -->
+      <div class="streak-card" title="매일 필수 항목을 최소 1개 이상 완수하여 불꽃을 지키세요!">
+        <span class="streak-fire" id="streak-fire-icon">✨</span>
+        <span class="streak-count" id="streak-count-num">0</span>
+        <span class="streak-label">연속 활성 일수</span>
+      </div>
+    </section>
+
+    <!-- TODAY FOCUS (DOOM TIMER & SAME DAY BOOSTER) -->
+    <section class="today-focus-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">⚡ 오늘의 집중 타겟 (필수 완수 기한)</h2>
+        <div class="countdown-container" id="countdown-badge-container" title="수업 당일 완료 시 XP 2배 보너스를 획득합니다!">
+          ⏱️ 오늘 마감까지: <span class="countdown-timer" id="countdown-timer-val">00:00:00</span>
+        </div>
+      </div>
+      <!-- 오늘 수강하는 강의들이 들어가는 부분 -->
+      <div class="today-list" id="today-lectures-list">
+        <!-- JS 동적 렌더링 -->
+      </div>
+    </section>
+
+    <!-- STATS DASHBOARD & HEATMAP GRASS MAP -->
+    <section class="stats-dashboard">
+      <div class="overall-progress-container">
+        <div class="overall-label-row">
+          <span>🏆 전체 교육 과정 필수 완료율</span>
+          <span id="overall-progress-num">0%</span>
+        </div>
+        <div class="overall-progress-bar">
+          <div class="overall-fill" id="overall-fill-bar"></div>
+        </div>
+      </div>
+
+      <!-- 통계 수치 그리드 -->
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="stat-completed-val">0/40</div>
+          <div class="stat-lbl">올 클리어 차시</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat-reviews-val" style="color:var(--primary-color);">0회</div>
+          <div class="stat-lbl">누적 강의록 회독</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat-quizzes-val" style="color:var(--pastel-blue-text);">0회</div>
+          <div class="stat-lbl">누적 추가 퀴즈</div>
+        </div>
+      </div>
+
+      <!-- 교수님별 공부 성취도 리더보드 -->
+      <div class="prof-stats-list-container">
+        <div class="section-divider">🩺 교수님별 학습 기여 리더보드</div>
+        <div class="prof-stats-list" id="prof-stats-grid">
+          <!-- JS 동적 집계 -->
+        </div>
+      </div>
+
+      <!-- 공부 심은 캘린더 잔디밭 -->
+      <div class="streak-heatmap-container">
+        <div class="section-divider">🌿 순환기 2 커리큘럼 잔디밭 (클릭 시 아코디언 열기)</div>
+        <div class="heatmap-grid" id="heatmap-days-grid">
+          <!-- JS 캘린더 일수별 렌더링 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN CURRICULUM ACCORDION -->
+    <section class="curriculum-container">
+      <div class="section-divider">📅 전체 강의 세부 진도표</div>
+      <div id="curriculum-accordion-list">
+        <!-- 날짜별 아코디언 컴포넌트가 렌더링되는 구역 -->
+      </div>
+    </section>
+
+  </div>
+
+  <!-- LEVEL UP CELEBRATION TOAST -->
+  <div class="level-up-toast" id="level-up-toast">
+    ⚡ LEVEL UP! 레벨 <span id="toast-level-num">2</span> 달성! 🎓
+    <br>
+    <span style="font-size:0.8rem; font-weight:500; opacity:0.9;" id="toast-title-num">본과 의대생 📖</span>
+  </div>
+
+  <!-- SETTINGS & CLOUD SYNC MODAL -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>⚙️ 백업 및 기기 간 동기화 설정</h2>
+        <button class="close-btn" id="close-settings-btn" aria-label="설정 창 닫기">✕</button>
+      </div>
+
+      <!-- Sync Code Box -->
+      <div class="sync-code-box">
+        <span style="font-size:0.75rem; font-weight:600; color:var(--text-secondary);">나의 현재 6자리 동기화 코드</span>
+        <div class="sync-code-val" id="current-sync-code-display">------</div>
+        <p style="font-size:0.7rem; color:var(--text-muted); line-height:1.4;">
+          이 코드를 복사하여 다른 기기(모바일/PC)의 동기화 입력 창에 넣고 데이터를 연동하세요!
+        </p>
+      </div>
+
+      <!-- Sync Input Form -->
+      <div class="form-group">
+        <label for="db-sync-code-input">동기화 코드 입력</label>
+        <input type="text" id="db-sync-code-input" placeholder="6자리 영문/숫자 코드" maxlength="6">
+      </div>
+
+      <div class="sync-btn-group">
+        <button class="btn-primary" id="generate-sync-btn">동기화 코드 생성 및 업로드</button>
+        <button class="btn-secondary" id="pull-sync-btn">코드로 데이터 불러오기</button>
+      </div>
+
+      <!-- Supabase Advanced Setting -->
+      <div class="supabase-toggle-btn" id="toggle-supabase-settings">
+        🛠️ 프라이빗 Supabase 클라우드 설정하기 (고급)
+      </div>
+
+      <div class="supabase-fields" id="supabase-fields-container">
+        <p style="font-size:0.65rem; color:var(--text-muted); line-height:1.4; margin-bottom:6px;">
+          본인만의 무료 Supabase 프로젝트를 생성하여 평생 완전 무료 및 프라이빗하게 데이터를 연동할 수 있습니다. 
+          `study_sync(sync_code, study_data, updated_at)` 테이블 생성이 필요합니다.
+        </p>
+        <div class="form-group">
+          <label for="supabase-url">Supabase URL</label>
+          <input type="url" id="supabase-url" placeholder="https://your-project.supabase.co">
+        </div>
+        <div class="form-group">
+          <label for="supabase-key">Supabase API Key (Anon Public)</label>
+          <input type="password" id="supabase-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+        </div>
+        <button class="btn-primary" id="save-supabase-btn" style="background-color:var(--pastel-blue-text);">저장 및 연결</button>
+      </div>
+
+      <!-- Reset Data -->
+      <div style="border-top:1px solid var(--border-color); padding-top:12px; margin-top:8px;">
+        <button class="btn-secondary" id="reset-data-btn" style="width:100%; border-color:var(--pastel-red-text); color:var(--pastel-red-text); background-color:var(--pastel-red);">
+          ⚠️ 모든 데이터 완전히 초기화하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
