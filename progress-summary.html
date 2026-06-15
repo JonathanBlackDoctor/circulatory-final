@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>순환기 2 공부 진도 체크표 요약</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 10px;
+    background: #fff;
+    color: #222;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 12mm 10mm;
+  }
+
+  .page {
+    width: 190mm;
+    margin: 0 auto;
+    padding: 6mm;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+    color: #3d2f7a;
+  }
+
+  .subtitle {
+    text-align: center;
+    font-size: 9px;
+    color: #666;
+    margin-bottom: 8px;
+  }
+
+  /* ─── 상단 필수 5단계 설명 ─── */
+  .legend {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 8.5px;
+  }
+  .badge {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 7.5px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .b1 { background: #a78bfa; }
+  .b2 { background: #60a5fa; }
+  .b3 { background: #34d399; }
+  .b4 { background: #fb923c; }
+  .b5 { background: #f472b6; }
+  .bx { background: #94a3b8; }
+
+  /* ─── 메인 테이블 ─── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5px;
+  }
+
+  thead tr th {
+    background: #3d2f7a;
+    color: #fff;
+    padding: 4px 3px;
+    text-align: center;
+    font-weight: 600;
+    border: 1px solid #5b45a0;
+  }
+
+  tbody tr:nth-child(even) {
+    background: #f5f3ff;
+  }
+
+  tbody tr:hover {
+    background: #ede9fe;
+  }
+
+  td {
+    padding: 3px 4px;
+    border: 1px solid #ddd6fe;
+    vertical-align: middle;
+    text-align: center;
+  }
+
+  td.title-cell {
+    text-align: left;
+    padding-left: 5px;
+  }
+
+  .day-header td {
+    background: #ede9fe;
+    font-weight: 700;
+    font-size: 9px;
+    color: #3d2f7a;
+    border-top: 2px solid #7c3aed;
+  }
+
+  /* 체크박스 스타일 */
+  .check-cell {
+    width: 18px;
+    font-size: 10px;
+  }
+
+  /* 날짜 셀 */
+  .date-cell {
+    font-weight: 600;
+    white-space: nowrap;
+    color: #3d2f7a;
+    font-size: 8px;
+  }
+
+  .period-cell {
+    color: #666;
+    font-size: 8px;
+    width: 18px;
+  }
+
+  /* ─── 하단 메모 영역 ─── */
+  .footer {
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    font-size: 8.5px;
+  }
+
+  .memo-box {
+    border: 1.5px solid #ddd6fe;
+    border-radius: 5px;
+    padding: 5px 7px;
+  }
+
+  .memo-box h3 {
+    font-size: 9px;
+    font-weight: 700;
+    color: #3d2f7a;
+    margin-bottom: 4px;
+    border-bottom: 1px solid #ede9fe;
+    padding-bottom: 3px;
+  }
+
+  .memo-line {
+    border-bottom: 0.5px solid #e0d9f9;
+    height: 14px;
+    margin-bottom: 2px;
+  }
+
+  .xp-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .xp-table td, .xp-table th {
+    border: 1px solid #ddd6fe;
+    padding: 2px 4px;
+    text-align: center;
+    font-size: 8px;
+  }
+  .xp-table th {
+    background: #ede9fe;
+    font-weight: 600;
+    color: #3d2f7a;
+  }
+  .xp-table tr:nth-child(even) td {
+    background: #f5f3ff;
+  }
+
+  .stats-row {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 5px;
+    font-size: 8px;
+  }
+  .stat-item {
+    text-align: center;
+  }
+  .stat-num {
+    font-size: 14px;
+    font-weight: 700;
+    color: #7c3aed;
+    display: block;
+  }
+  .stat-label {
+    color: #666;
+  }
+
+  @media print {
+    body { background: #fff; }
+    .page { padding: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>🩺 순환기 2 — 공부 진도 체크표</h1>
+  <div class="subtitle">2026.06.01 ~ 2026.06.12 &nbsp;|&nbsp; 총 40차시 &nbsp;|&nbsp; 필수 5단계 × 강의당</div>
+
+  <!-- 범례 -->
+  <div class="legend">
+    <div class="legend-item"><span class="badge b1">①</span> 개요 읽기 (40/20 XP)</div>
+    <div class="legend-item"><span class="badge b2">②</span> 족보 훑기 (40/20 XP)</div>
+    <div class="legend-item"><span class="badge b3">③</span> 플래시카드 (40/20 XP)</div>
+    <div class="legend-item"><span class="badge b4">④</span> 쉬운 퀴즈 (40/20 XP)</div>
+    <div class="legend-item"><span class="badge b5">⑤</span> 족보 풀기 (40/20 XP)</div>
+    <div class="legend-item"><span class="badge bx">📖</span> 회독 (+50 XP)</div>
+    <div class="legend-item"><span class="badge bx" style="background:#0ea5e9">📝</span> 추가퀴즈 (+30 XP)</div>
+  </div>
+
+  <!-- 메인 테이블 -->
+  <table>
+    <thead>
+      <tr>
+        <th style="width:22mm">날짜</th>
+        <th style="width:5mm">차시</th>
+        <th style="width:60mm">강의 제목</th>
+        <th style="width:14mm">교수</th>
+        <th class="check-cell">①</th>
+        <th class="check-cell">②</th>
+        <th class="check-cell">③</th>
+        <th class="check-cell">④</th>
+        <th class="check-cell">⑤</th>
+        <th style="width:10mm">회독</th>
+        <th style="width:10mm">퀴즈</th>
+        <th style="width:20mm">메모</th>
+      </tr>
+    </thead>
+    <tbody>
+
+      <!-- 6월 1일 -->
+      <tr class="day-header">
+        <td colspan="12">📅 6월 1일 (일) — 5차시</td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/01 (일)</td><td class="period-cell">1</td>
+        <td class="title-cell">혈관질환 1</td><td>조원현</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/01 (일)</td><td class="period-cell">2</td>
+        <td class="title-cell">혈관질환 2</td><td>조원현</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/01 (일)</td><td class="period-cell">3</td>
+        <td class="title-cell">부정맥약물</td><td>장정희</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/01 (일)</td><td class="period-cell">4</td>
+        <td class="title-cell">피드백</td><td>이희정</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/01 (일)</td><td class="period-cell">8</td>
+        <td class="title-cell">대동맥질환</td><td>조윤경</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+
+      <!-- 6월 2일 -->
+      <tr class="day-header">
+        <td colspan="12">📅 6월 2일 (월) — 6차시</td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/02 (월)</td><td class="period-cell">1</td>
+        <td class="title-cell">혈관질환 3</td><td>조원현</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/02 (월)</td><td class="period-cell">2</td>
+        <td class="title-cell">혈관질환 4</td><td>조원현</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/02 (월)</td><td class="period-cell">5</td>
+        <td class="title-cell">허혈성 심질환</td><td>황일선</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/02 (월)</td><td class="period-cell">6</td>
+        <td class="title-cell">대동맥류·박리 / 말초혈관질환</td><td>황일선</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/02 (월)</td><td class="period-cell">7</td>
+        <td class="title-cell">대동맥판막 질환</td><td>김형섭</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/02 (월)</td><td class="period-cell">8</td>
+        <td class="title-cell">승모판막 질환</td><td>김형섭</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+
+      <!-- 6월 4일 -->
+      <tr class="day-header">
+        <td colspan="12">📅 6월 4일 (목) — 8차시</td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/04 (목)</td><td class="period-cell">1</td>
+        <td class="title-cell">심부전 1</td><td>이철현</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/04 (목)</td><td class="period-cell">2</td>
+        <td class="title-cell">심부전 2</td><td>이철현</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/04 (목)</td><td class="period-cell">3</td>
+        <td class="title-cell">심장종양</td><td>김인철</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/04 (목)</td><td class="period-cell">4</td>
+        <td class="title-cell">심장이식</td><td>김인철</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/04 (목)</td><td class="period-cell">5</td>
+        <td class="title-cell">고혈압 1</td><td>윤혁준</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/04 (목)</td><td class="period-cell">6</td>
+        <td class="title-cell">고혈압 2</td><td>윤혁준</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/04 (목)</td><td class="period-cell">7</td>
+        <td class="title-cell">안정형 협심증 1</td><td>윤혁준</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/04 (목)</td><td class="period-cell">8</td>
+        <td class="title-cell">안정형 협심증 2</td><td>윤혁준</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+
+      <!-- 6월 5일 -->
+      <tr class="day-header">
+        <td colspan="12">📅 6월 5일 (금) — 3차시</td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/05 (금)</td><td class="period-cell">1</td>
+        <td class="title-cell">급성관상동맥증후군 1</td><td>남창욱</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/05 (금)</td><td class="period-cell">2</td>
+        <td class="title-cell">급성관상동맥증후군 2</td><td>남창욱</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/05 (금)</td><td class="period-cell">3</td>
+        <td class="title-cell">급성관상동맥증후군 3</td><td>남창욱</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+
+      <!-- 6월 8일 -->
+      <tr class="day-header">
+        <td colspan="12">📅 6월 8일 (월) — 2차시</td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/08 (월)</td><td class="period-cell">3</td>
+        <td class="title-cell">심근질환과 폐성심 1</td><td>이희정</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/08 (월)</td><td class="period-cell">4</td>
+        <td class="title-cell">심근질환과 폐성심 2</td><td>이희정</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+
+      <!-- 6월 9일 -->
+      <tr class="day-header">
+        <td colspan="12">📅 6월 9일 (화) — 3차시</td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/09 (화)</td><td class="period-cell">2</td>
+        <td class="title-cell">협심증약물</td><td>이성용</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/09 (화)</td><td class="period-cell">3</td>
+        <td class="title-cell">고혈압약물</td><td>이성용</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/09 (화)</td><td class="period-cell">6</td>
+        <td class="title-cell">심낭질환</td><td>이희정</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+
+      <!-- 6월 10일 -->
+      <tr class="day-header">
+        <td colspan="12">📅 6월 10일 (수) — 7차시</td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/10 (수)</td><td class="period-cell">1</td>
+        <td class="title-cell">소아심장질환</td><td>최희정</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/10 (수)</td><td class="period-cell">2</td>
+        <td class="title-cell">선천성 심혈관 질환 1</td><td>최희정</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/10 (수)</td><td class="period-cell">3</td>
+        <td class="title-cell">선천성 심혈관 질환 2</td><td>최희정</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/10 (수)</td><td class="period-cell">4</td>
+        <td class="title-cell">선천성 심혈관 질환 3</td><td>최희정</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/10 (수)</td><td class="period-cell">5</td>
+        <td class="title-cell">구조적 심질환 중재술 1</td><td>이철현</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/10 (수)</td><td class="period-cell">6</td>
+        <td class="title-cell">구조적 심질환 중재술 2</td><td>이철현</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/10 (수)</td><td class="period-cell">7</td>
+        <td class="title-cell">관상동맥질환 및 심낭질환 수술</td><td>송경섭</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+
+      <!-- 6월 11일 -->
+      <tr class="day-header">
+        <td colspan="12">📅 6월 11일 (목) — 4차시</td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/11 (목)</td><td class="period-cell">1</td>
+        <td class="title-cell">대동맥질환·심장종양 수술</td><td>김윤석</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/11 (목)</td><td class="period-cell">2</td>
+        <td class="title-cell">심부전약물</td><td>장정희</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/11 (목)</td><td class="period-cell">3</td>
+        <td class="title-cell">고지혈증 약물</td><td>장정희</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/11 (목)</td><td class="period-cell">4</td>
+        <td class="title-cell">판막질환의 수술</td><td>장우성</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+
+      <!-- 6월 12일 -->
+      <tr class="day-header">
+        <td colspan="12">📅 6월 12일 (금) — 2차시</td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/12 (금)</td><td class="period-cell">1</td>
+        <td class="title-cell">선천성 심혈관질환의 수술 1</td><td>장우성</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="date-cell">06/12 (금)</td><td class="period-cell">2</td>
+        <td class="title-cell">선천성 심혈관질환의 수술 2</td><td>장우성</td>
+        <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      </tr>
+
+    </tbody>
+  </table>
+
+  <!-- 하단: XP표 + 메모 -->
+  <div class="footer">
+    <div class="memo-box">
+      <h3>📊 XP 획득 기준</h3>
+      <table class="xp-table">
+        <thead>
+          <tr><th>항목</th><th>당일 완료</th><th>늦게 완료</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>① 개요 읽기</td><td>40 XP</td><td>20 XP</td></tr>
+          <tr><td>② 족보 훑기</td><td>40 XP</td><td>20 XP</td></tr>
+          <tr><td>③ 플래시카드</td><td>40 XP</td><td>20 XP</td></tr>
+          <tr><td>④ 쉬운 퀴즈</td><td>40 XP</td><td>20 XP</td></tr>
+          <tr><td>⑤ 족보 풀기</td><td>40 XP</td><td>20 XP</td></tr>
+          <tr><td>📖 강의록 회독</td><td colspan="2" style="text-align:center">+50 XP</td></tr>
+          <tr><td>📝 추가 퀴즈</td><td colspan="2" style="text-align:center">+30 XP</td></tr>
+        </tbody>
+      </table>
+      <div class="stats-row">
+        <div class="stat-item">
+          <span class="stat-num">40</span>
+          <span class="stat-label">총 강의 수</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">200</span>
+          <span class="stat-label">필수 체크 수</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">9</span>
+          <span class="stat-label">수업 일수</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">8,000</span>
+          <span class="stat-label">최대 XP (당일)</span>
+        </div>
+      </div>
+    </div>
+    <div class="memo-box">
+      <h3>✏️ 메모 / 우선순위</h3>
+      <div class="memo-line"></div>
+      <div class="memo-line"></div>
+      <div class="memo-line"></div>
+      <div class="memo-line"></div>
+      <div class="memo-line"></div>
+      <div class="memo-line"></div>
+      <div class="memo-line"></div>
+      <div class="memo-line"></div>
+      <div class="memo-line"></div>
+      <div class="memo-line"></div>
+      <div class="memo-line"></div>
+      <div class="memo-line"></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
